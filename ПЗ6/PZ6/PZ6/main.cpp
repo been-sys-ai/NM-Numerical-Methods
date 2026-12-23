@@ -25,7 +25,8 @@ void DFT(const vector<complex<double> > &data, vector<complex<double> > &res){
             sum += data.at(j) * exp;
         }
         res.at(i) = sum;
-        sum.real(0.0); sum.imag(0.0);
+        sum.real(0.0);
+        sum.imag(0.0);
     }
 
 }
@@ -46,7 +47,8 @@ void IDFT(const vector<complex<double> > &data, vector<complex<double> > &res){
             sum += data.at(j) * (1.0 / N) * exp;
         }
         res.at(i) = sum;
-        sum.real(0.0); sum.imag(0.0);
+        sum.real(0.0);
+        sum.imag(0.0);
     }
 
 }
@@ -54,7 +56,7 @@ void IDFT(const vector<complex<double> > &data, vector<complex<double> > &res){
 // метод осущетсвления быстрого преобразования Фурье
 void FFT(const vector<complex<double> > &data, vector<complex<double> > &res) {
 
-    size_t N = data.size();
+    int N = data.size();
 
     // проверяем, что N является степенью двойки
     if (N == 0 || (N & (N - 1)) != 0)
@@ -63,9 +65,9 @@ void FFT(const vector<complex<double> > &data, vector<complex<double> > &res) {
     res = data;
 
     // битовая инверсия индексов для последовательного применения итерации FFT
-    for (size_t i = 1, j = 0; i < N; i++) {
+    for (int i = 1, j = 0; i < N; i++) {
 
-        size_t bit = N >> 1;
+        int bit = N >> 1;
 
         while (j & bit) {
             j ^= bit;
@@ -80,19 +82,19 @@ void FFT(const vector<complex<double> > &data, vector<complex<double> > &res) {
 
     // последовательное объединение преобразований
     // восстанавливаем вектор компонент после преобразования Фурье
-    for (size_t len = 2; len <= N; len <<= 1) {
+    for (int len = 2; len <= N; len <<= 1) {
 
-        size_t M = len >> 1;
+        int M = len >> 1;
 
         double angle = -2.0 * numbers::pi / double(len);
 
         complex<double> exp(cos(angle), sin(angle));
 
-        for (size_t i = 0; i < N; i += len) {
+        for (int i = 0; i < N; i += len) {
 
             complex<double> w(1.0, 0.0);
 
-            for (size_t j = 0; j < M; j++) {
+            for (int j = 0; j < M; j++) {
 
                 complex<double> u = res[i + j];
                 complex<double> v = w * res[i + j + M];
@@ -109,13 +111,13 @@ void FFT(const vector<complex<double> > &data, vector<complex<double> > &res) {
 // метод осуществления обратного быстрого преобразования Фурье
 void IFFT(const vector<complex<double> > &data, vector<complex<double> > &res) {
 
-    size_t N = data.size();
+    int N = data.size();
 
     FFT(data, res);
 
     reverse(res.begin() + 1, res.end());
 
-    for (size_t i = 0; i < N; i++)
+    for (int i = 0; i < N; i++)
         res[i] /= double(N);
 }
 
@@ -139,7 +141,7 @@ int main(int argc, const char *argv[]) {
     vector<complex<double> > resFFT(N);
     vector<complex<double> > filtr(N);
     vector<complex<double> > rest(N);
-    
+
     // формируем зашумленный сигнал по параметрам из варианта
     for (int i = 0; i < N; i++) {
 
@@ -230,7 +232,7 @@ int main(int argc, const char *argv[]) {
              << endl;
     }
 
-    
+
     // осуществим удаление высокочастотных компонент
 
     filtr = resFFT;
@@ -247,7 +249,7 @@ int main(int argc, const char *argv[]) {
     filtr[w2] = 0.0;
     filtr[N - w2] = 0.0;
 
-    
+
     // вычислим FFT от модифицированного результата
     IFFT(filtr, rest);
 
@@ -266,8 +268,8 @@ int main(int argc, const char *argv[]) {
     for (int j = 0; j < N; j++) {
 
         file << j << ";"
-              << data[j].real() << ";"
-              << rest[j].real() << "\n";
+             << data[j].real() << ";"
+             << rest[j].real() << "\n";
     }
 
     file.close();
