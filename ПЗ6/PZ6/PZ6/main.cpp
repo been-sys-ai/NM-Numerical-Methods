@@ -137,6 +137,8 @@ int main(int argc, const char *argv[]) {
     double eps = 1e-8;
 
     vector<complex<double> > data(N);
+    vector<complex<double> > data_two(N);
+    vector<complex<double> > res_FFT_two(N);
     vector<complex<double> > resDFT(N);
     vector<complex<double> > resFFT(N);
     vector<complex<double> > filtr(N);
@@ -273,6 +275,64 @@ int main(int argc, const char *argv[]) {
     }
 
     file.close();
+    
+    double signal;
+
+    // формируем сигнал пункта 6
+    for (int i = 0; i < N; i++) {
+        
+        if ((i >= 0 && i < (N / 4)) || (i > (N / 2) && i <= (3 * N / 4))) {
+            signal = 0;
+        }else  {
+            signal = A + B * cos(2.0 * numbers::pi * w2 * i / N);
+        }
+
+        data_two[i] = complex<double>(signal, 0.0);
+    }
+    
+    FFT(data_two,res_FFT_two);
+    
+    cout << fixed << setprecision(6);
+
+    // вывод таблицы характеристик
+    cout << "\nХарактеристики сигнала\n" << endl;
+
+    cout << setw(8) << "m"
+         << setw(16) << "Re(z)"
+         << setw(16) << "Re(Z)"
+         << setw(16) << "Im(Z)"
+         << setw(16) << "|Z|"
+         << setw(16) << "Phase"
+         << endl;
+
+    cout << string(88, '-') << endl;
+
+    for (int m = 0; m < N; m++) {
+
+        double amplitude = abs(res_FFT_two[m]);
+
+        if (amplitude < eps)
+            continue;
+
+        double reZ = res_FFT_two[m].real();
+        double imZ = res_FFT_two[m].imag();
+
+        if (abs(reZ) < eps)
+            reZ = 0.0;
+
+        if (abs(imZ) < eps)
+            imZ = 0.0;
+
+        double phase = atan2(imZ, reZ);
+
+        cout << setw(8) << m
+             << setw(16) << data_two[m].real()
+             << setw(16) << reZ
+             << setw(16) << imZ
+             << setw(16) << amplitude
+             << setw(16) << phase
+             << endl;
+    }
 
     return EXIT_SUCCESS;
 }
